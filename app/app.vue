@@ -189,13 +189,14 @@ useSeoMeta({
           <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">Now</p>
           <h2 data-words class="mt-3 font-display text-6xl">What I'm <em class="text-coral-ink">doing.</em></h2>
           <ul class="mt-12 grid gap-4 md:grid-cols-2" data-reveal="cascade">
-            <li v-for="n in now" :key="n.title" class="rounded-2xl border p-6" :class="n.upcoming ? 'border-dashed border-night/20 [filter:grayscale(1)_opacity(0.6)]' : 'border-night/10 bg-white/60'">
+            <li v-for="n in now" :key="n.title" class="rounded-2xl border border-night/10 bg-white/60 p-6">
               <p class="text-sm text-dusk">{{ n.period }}<span v-if="n.upcoming" class="ml-2 rounded-full bg-night/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider">{{ n.upcoming }}</span></p>
               <p class="mt-1 font-display text-3xl leading-tight">{{ n.title }}</p>
-              <p class="mt-1 text-sm font-medium text-violet">{{ n.org }}</p>
-              <p v-if="n.link || n.pdf" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-coral-ink">
-                <a v-if="n.link" :href="n.link.url" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ n.link.label }} ↗</a>
-                <a v-if="n.pdf" :href="n.pdf.url" target="_blank" rel="noopener" class="hover:underline">{{ n.pdf.label }} ↗</a>
+              <!-- an upcoming role shows a blurred stand-in; the real name is not in the page at all -->
+              <p v-if="n.upcoming" class="mt-1 select-none text-sm font-medium text-violet blur-[5px]" aria-hidden="true">Xxxxxxxxxx Xxxxxxxx Xxx</p>
+              <p v-else class="mt-1 text-sm font-medium text-violet">{{ n.org }}</p>
+              <p v-if="n.links?.length" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-coral-ink">
+                <a v-for="l in n.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ l.label }} ↗</a>
               </p>
             </li>
           </ul>

@@ -131,7 +131,7 @@ export const projects: Project[] = [
     },
     tech: ['Java', 'Spring Boot', 'TypeScript', 'SvelteKit', 'TailwindCSS', 'Docker'],
     image: null,
-    logos: [{ src: '/logos/zhaw.svg', alt: 'ZHAW' }, { src: '/logos/wild.jpg', alt: 'Wild Armaturen' }]
+    logos: [{ src: '/logos/zhaw.svg', alt: 'ZHAW' }, { src: '/logos/wild.svg', alt: 'Wild Armaturen' }]
   }
 ]
 
@@ -150,12 +150,15 @@ export const publications: { title: string, authors: string[], venue: string, da
 ]
 
 // Public site: only what is current. The full CV lives on LinkedIn (linked from this section)
-// upcoming: shown greyed out with a small label, e.g. while a role is not official yet
-export const now: { title: string, org: string, period: string, link?: Link, pdf?: Link, upcoming?: string }[] = [
-  { title: 'Lab Manager', org: 'Winterthur Robotics Lab', period: 'since 12/2026', upcoming: 'Upcoming', link: { label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' } },
-  { title: 'Research Assistant', org: 'ZHAW InIT · Distributed Systems Group', period: 'since 09/2026', link: { label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' } },
-  { title: 'MSc Computer Science', org: 'ZHAW', period: '2026 - 2029', link: { label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' } },
-  { title: 'BSc Computer Science, summa cum laude', org: 'ZHAW', period: '2026', link: { label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, pdf: { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' } }
+// upcoming: the organisation is blurred out and a small label shown, while a role is not official yet
+export const now: { title: string, org: string, period: string, links?: Link[], upcoming?: string }[] = [
+  // not official yet: the lab is left out of the site entirely and shown as a blurred placeholder.
+  // Once official, delete `upcoming` and restore: org: 'Winterthur Robotics Lab',
+  // links: [{ label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' }]
+  { title: 'Lab Manager', org: '', period: 'since 12/2026', upcoming: 'Upcoming' },
+  { title: 'Research Assistant', org: 'ZHAW InIT · Distributed Systems Group', period: 'since 09/2026', links: [{ label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' }, { label: 'Cloud Robotics on YouTube', url: 'https://www.youtube.com/@cloudrobotics' }] },
+  { title: 'MSc Computer Science', org: 'ZHAW', period: '2026 - 2029', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' }] },
+  { title: 'BSc Computer Science, summa cum laude', org: 'ZHAW', period: '2026', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' }] }
 ]
 
 // Shown under "Now". Only certificates meant for sharing link their PDF
