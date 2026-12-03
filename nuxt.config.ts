@@ -28,12 +28,15 @@ export default defineNuxtConfig({
       }
     }
   },
+  // the German and French pages are built as their own static files (/de/index.html, /fr/index.html)
+  nitro: {
+    prerender: { routes: ['/de/', '/fr/'] }
+  },
   runtimeConfig: {
     public: {
       siteUrl: 'https://michaljohnson.github.io', // switch to https://michaljohnson.ch once the domain points here
       name: '',
       email: '',
-      location: '',
       github: '',
       linkedin: '',
       orcid: ''

@@ -4,6 +4,7 @@
      both in 3D model space; each frame we blend them, rotate and project with perspective. -->
 <script setup lang="ts">
 const props = defineProps<{ morph: number }>()
+const { ui } = useContent()
 
 const CONFIG = {
   countPerPx: 0.006, // particles per CSS px² of canvas, clamped to min/max
@@ -333,8 +334,8 @@ onMounted(() => {
     <canvas ref="canvas" class="h-full w-full" aria-hidden="true" />
     <!-- What the shape stands for, crossfading with the morph -->
     <p class="pointer-events-none absolute inset-x-0 bottom-[12%] text-center font-mono text-xs uppercase tracking-[0.2em] text-lavender">
-      <span class="absolute inset-x-0" :style="{ opacity: 1 - Math.min(1, morph * 2.5) }">plan · reason · recover</span>
-      <span class="absolute inset-x-0 text-coral" :style="{ opacity: Math.max(0, morph * 2.5 - 1.5) }">navigate · grasp · place</span>
+      <span class="absolute inset-x-0" :style="{ opacity: 1 - Math.min(1, morph * 2.5) }">{{ ui.brain.think }}</span>
+      <span class="absolute inset-x-0 text-coral" :style="{ opacity: Math.max(0, morph * 2.5 - 1.5) }">{{ ui.brain.act }}</span>
     </p>
   </div>
 </template>

@@ -33,7 +33,6 @@ jobs:
           NUXT_PUBLIC_NAME: ${{ vars.NUXT_PUBLIC_NAME }}
           NUXT_PUBLIC_TITLE: ${{ vars.NUXT_PUBLIC_TITLE }}
           NUXT_PUBLIC_EMAIL: ${{ vars.NUXT_PUBLIC_EMAIL }}
-          NUXT_PUBLIC_LOCATION: ${{ vars.NUXT_PUBLIC_LOCATION }}
           NUXT_PUBLIC_GITHUB: ${{ vars.NUXT_PUBLIC_GITHUB }}
           NUXT_PUBLIC_LINKEDIN: ${{ vars.NUXT_PUBLIC_LINKEDIN }}
           NUXT_PUBLIC_ORCID: ${{ vars.NUXT_PUBLIC_ORCID }}

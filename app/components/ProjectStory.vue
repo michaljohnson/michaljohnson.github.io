@@ -8,6 +8,7 @@
 import type { Project } from '~/data/content'
 
 const props = defineProps<{ project: Project }>()
+const { ui } = useContent()
 
 const clipIndex = ref(0)
 const clip = computed(() => props.project.videos![clipIndex.value]!)
@@ -44,18 +45,18 @@ const { active } = useScrollFrame(root, (el, r, vh) => {
     <div class="story__sticky">
       <div class="story__text">
         <!-- company projects lead with the company; the others with the project -->
-        <p class="text-xs uppercase tracking-[0.14em] text-lavender" style="--i: 0">{{ project.logos ? 'Project · ' + project.name : project.client }}<template v-if="project.period"> · {{ project.period }}</template></p>
+        <p class="text-xs uppercase tracking-[0.14em] text-lavender" style="--i: 0">{{ project.logos ? ui.project + ' · ' + project.name : project.client }}<template v-if="project.period"> · {{ project.period }}</template></p>
         <h3 class="mt-3 font-display text-5xl leading-[1.02] text-cream" style="--i: 1">{{ project.logos ? project.client : project.name }}</h3>
         <p class="mt-4 leading-relaxed text-lavender" style="--i: 2">{{ project.description }}</p>
         <blockquote v-if="project.quote" class="mt-6 border-l-2 border-coral pl-4" style="--i: 3">
-          <p class="font-display text-2xl italic leading-snug text-cream">“{{ project.quote.text }}”</p>
+          <p class="font-display text-2xl italic leading-snug text-cream">{{ ui.quote.replace('{}', project.quote.text) }}</p>
           <footer class="mt-2 text-sm text-lavender">{{ project.quote.author }}, {{ project.quote.role }}<span v-if="project.quote.note" class="opacity-70"> · {{ project.quote.note }}</span></footer>
         </blockquote>
         <ul class="mt-6 flex flex-wrap gap-2" style="--i: 3">
           <li v-for="t in project.tech" :key="t" class="rounded-full bg-violet/60 px-3 py-1 text-sm text-cream">{{ t }}</li>
         </ul>
         <div v-if="project.links?.length || project.fullVideo" class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3" style="--i: 4">
-          <button v-if="project.fullVideo" class="glow rounded-full bg-coral px-4 py-2 text-sm font-semibold text-night" @click="openFull">▶ Watch the 3-min video</button>
+          <button v-if="project.fullVideo" class="glow rounded-full bg-coral px-4 py-2 text-sm font-semibold text-night" @click="openFull">{{ ui.watchFull }}</button>
           <a v-for="l in project.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-coral hover:underline">{{ l.label }} ↗</a>
         </div>
       </div>
@@ -64,7 +65,7 @@ const { active } = useScrollFrame(root, (el, r, vh) => {
         <div class="story__frame" :class="{ 'story__frame--fit': project.image && !project.video && !project.videos?.length }">
           <template v-if="project.videos?.length">
             <video :key="clip.src" :src="clip.src" :poster="clip.poster" autoplay muted loop playsinline aria-hidden="true" />
-            <div class="absolute left-3 top-3 flex gap-1 rounded-full bg-night/70 p-1 backdrop-blur" role="tablist" aria-label="Choose the clip">
+            <div class="absolute left-3 top-3 flex gap-1 rounded-full bg-night/70 p-1 backdrop-blur" role="tablist" :aria-label="ui.chooseClip">
               <button
                 v-for="(v, i) in project.videos"
                 :key="v.src"
@@ -87,9 +88,9 @@ const { active } = useScrollFrame(root, (el, r, vh) => {
     </div>
 
     <!-- Native <dialog>: Esc and the backdrop click close it; the video stops when it closes -->
-    <dialog v-if="project.fullVideo" ref="dialog" :aria-label="project.name + ' – full video'" class="w-[min(64rem,92vw)] overflow-hidden rounded-2xl bg-night p-0 backdrop:bg-night/80 backdrop:backdrop-blur" @click.self="dialog?.close()" @close="fullVideo?.pause()">
+    <dialog v-if="project.fullVideo" ref="dialog" :aria-label="project.name + ' – ' + ui.fullVideo" class="w-[min(64rem,92vw)] overflow-hidden rounded-2xl bg-night p-0 backdrop:bg-night/80 backdrop:backdrop-blur" @click.self="dialog?.close()" @close="fullVideo?.pause()">
       <video ref="fullVideo" :src="project.fullVideo" controls playsinline preload="none" class="block w-full" />
-      <button class="absolute right-3 top-3 rounded-full bg-night/70 px-3 py-1 text-sm text-cream" aria-label="Close video" @click="dialog?.close()">✕</button>
+      <button class="absolute right-3 top-3 rounded-full bg-night/70 px-3 py-1 text-sm text-cream" :aria-label="ui.closeVideo" @click="dialog?.close()">✕</button>
     </dialog>
   </article>
 </template>
