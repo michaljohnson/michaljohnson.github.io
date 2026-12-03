@@ -66,7 +66,12 @@ export const projects: Project[] = [
     },
     tech: ['Python', 'ROS 2 Jazzy', 'Gazebo', 'MoveIt 2', 'Nav2', 'LiteLLM', 'MCP', 'SAM3'],
     image: '/projects/thesis-sim.jpg',
-    video: '/projects/thesis-sim.mp4',
+    // three full runs of the multi-agent design in the house simulation, sped up
+    videos: [
+      { src: '/projects/thesis-sim.mp4', poster: '/projects/thesis-sim.jpg', label: 'Cube → bin' },
+      { src: '/projects/thesis-can.mp4', poster: '/projects/thesis-can.jpg', label: 'Can → table · 16×' },
+      { src: '/projects/thesis-shoe.mp4', poster: '/projects/thesis-shoe.jpg', label: 'Shoe → shoe · 12×' }
+    ],
     fullVideo: '/projects/thesis-full.mp4',
     links: [
       { label: 'Paper on arXiv', url: 'https://arxiv.org/abs/2612.01746' },
@@ -158,7 +163,7 @@ export const now: { title: string, org: string, period: string, links?: Link[], 
   { title: 'Lab Manager', org: '', period: 'since 12/2026', upcoming: 'Upcoming' },
   { title: 'Research Assistant', org: 'ZHAW InIT · Distributed Systems Group', period: 'since 09/2026', links: [{ label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' }, { label: 'Cloud Robotics on YouTube', url: 'https://www.youtube.com/@cloudrobotics' }] },
   { title: 'MSc Computer Science', org: 'ZHAW · Major in Robotics & Physical AI', period: '2026 - 2029', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' }] },
-  { title: 'BSc Informatics, summa cum laude', org: 'ZHAW', period: '2026', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' }] }
+  { title: 'BSc Computer Science, summa cum laude', org: 'ZHAW · Major in Informatics', period: '2026', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' }] }
 ]
 
 // Shown under "Now". Only certificates meant for sharing link their PDF
