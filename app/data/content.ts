@@ -157,7 +157,7 @@ export const now: { title: string, org: string, period: string, links?: Link[], 
   // links: [{ label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' }]
   { title: 'Lab Manager', org: '', period: 'since 12/2026', upcoming: 'Upcoming' },
   { title: 'Research Assistant', org: 'ZHAW InIT · Distributed Systems Group', period: 'since 09/2026', links: [{ label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' }, { label: 'Cloud Robotics on YouTube', url: 'https://www.youtube.com/@cloudrobotics' }] },
-  { title: 'MSc Computer Science', org: 'ZHAW', period: '2026 - 2029', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' }] },
+  { title: 'MSc Computer Science', org: 'ZHAW · Major in Distributed Systems for Robotics', period: '2026 - 2029', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' }] },
   { title: 'BSc Computer Science, summa cum laude', org: 'ZHAW', period: '2026', links: [{ label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' }] }
 ]
 
