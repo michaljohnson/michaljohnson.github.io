@@ -111,16 +111,21 @@ export const robotsSoon = ['G1', 'Galaxea']
 export type Link = { label: Text, url: string }
 
 // Shown under "Beyond the lab", below the text
-export const awards: { title: Text, detail: Text, date: string }[] = [
+// the whole card links to the source, so a visitor can check the award
+export const awards: { title: Text, detail: Text, date: string, url?: string }[] = [
   {
     title: { en: 'Hirschmann Scholarship', de: 'Hirschmann-Stipendium', fr: 'Bourse Hirschmann' },
     detail: { en: 'Awarded for excellent academic performance', de: 'Für hervorragende Studienleistungen', fr: 'Pour d’excellents résultats académiques' },
-    date: '2026'
+    date: '2026',
+    // the foundation for now; swap in the list of 2026 scholars once it is published
+    url: 'https://www.hirschmann-stiftung.ch/'
   },
   {
-    title: { en: '2nd place - Handelskammer award', de: '2. Platz – Preis der Handelskammer', fr: '2e place – Prix de la Chambre de commerce' },
-    detail: { en: 'Bachelor thesis award', de: 'Auszeichnung für die Bachelorarbeit', fr: 'Distinction pour le travail de bachelor' },
-    date: '2026'
+    title: { en: 'Finalist – Smart Machines Award 2026', de: 'Finalistin – Smart Machines Award 2026', fr: 'Finaliste – Smart Machines Award 2026' },
+    detail: { en: 'Bachelor thesis · Winterthur Chamber of Commerce (HAW)', de: 'Bachelorarbeit · Handelskammer Winterthur (HAW)', fr: 'Travail de bachelor · Chambre de commerce de Winterthour (HAW)' },
+    date: '2026',
+    // the announcement (in German)
+    url: 'https://www.haw.ch/aktuell/preisverleihung-2026-smart-machines'
   }
 ]
 
@@ -131,6 +136,8 @@ type ProjectSource = {
   description: Text
   tech: string[]
   image: string | null
+  // a still image shown whole needs its size, so the page knows its height before it loads
+  imageSize?: [number, number]
   video?: string
   // several clips in one frame, switched with small tabs (e.g. two planners on the same task)
   videos?: { src: string, poster: string, label: Text }[]
@@ -222,7 +229,8 @@ export const projects: ProjectSource[] = [
       note: fromGerman
     },
     tech: ['Java', 'Spring Boot', 'PostgreSQL', 'Flyway', 'React', 'TypeScript', 'Docker Compose', 'Nginx', 'Shibboleth / SAML', 'WebSocket / STOMP'],
-    image: '/project-modulwahl.png'
+    image: '/project-modulwahl.png',
+    imageSize: [3024, 1738]
   },
   {
     name: 'ESY-Monitor',

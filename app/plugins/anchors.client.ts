@@ -5,9 +5,13 @@
 // The scroll is our own animation instead of the browser's smooth scrolling: that one
 // races across the long project scenes. Ours jumps to just short of the target and glides
 // only that last quarter screen, easing in and out: the visitor lands softly, without
-// flying past every project, and from either direction already sees the right section. It stops as soon as the visitor scrolls themselves.
-// With reduced motion it jumps directly.
-export default defineNuxtPlugin(() => {
+// flying past every project, and from either direction already sees the right section.
+// It stops as soon as the visitor scrolls themselves. With reduced motion it jumps directly.
+//
+// Switching the language keeps the reader's place: the other language is another page with
+// longer or shorter texts, so the spot is saved as "this section, this far in" (not pixels)
+// and the new page opens there.
+export default defineNuxtPlugin((nuxtApp) => {
   // a reload starts at the top instead of where the visitor last was
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   if (!location.hash) window.scrollTo(0, 0)
@@ -36,6 +40,30 @@ export default defineNuxtPlugin(() => {
     }
     raf = requestAnimationFrame(step)
   }
+
+  // the same blocks exist in every language, in the same order: hero, sections, project scenes
+  const spots = () => [...document.querySelectorAll<HTMLElement>('#top, main > section, .story')]
+  const HEADER = 64
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a[hreflang]')
+    if (!link) return
+    // the block under the header is the last one whose top has scrolled past it
+    const all = spots()
+    const i = all.findLastIndex(el => el.getBoundingClientRect().top <= HEADER + 1)
+    if (i < 0) return
+    const r = all[i]!.getBoundingClientRect()
+    try { sessionStorage.setItem('spot', JSON.stringify({ i, f: (HEADER - r.top) / r.height })) } catch {}
+  })
+  nuxtApp.hook('app:mounted', () => {
+    let spot: { i: number, f: number } | null = null
+    try { spot = JSON.parse(sessionStorage.getItem('spot') || 'null'); sessionStorage.removeItem('spot') } catch {}
+    if (!spot) return
+    // wait for the fonts and the scroll scenes to take their final height
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      const el = spots()[spot.i]
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + spot.f * el.offsetHeight - HEADER, behavior: 'instant' })
+    }))
+  })
 
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return

@@ -150,10 +150,12 @@ useSeoMeta({
             </div>
             <h3 class="mt-12 text-xs uppercase tracking-[0.14em] text-dusk">{{ ui.awards }}</h3>
             <ul class="mt-4 grid max-w-xl gap-3 sm:grid-cols-2" data-reveal="cascade">
-              <li v-for="a in awards" :key="a.title" class="rounded-2xl border border-night/10 bg-white/60 p-5">
-                <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">{{ a.date }}</p>
-                <p class="mt-1 font-display text-2xl leading-tight">{{ a.title }}</p>
-                <p class="mt-1 text-sm text-dusk">{{ a.detail }}</p>
+              <li v-for="a in awards" :key="a.title">
+                <component :is="a.url ? 'a' : 'div'" :href="a.url" :target="a.url && '_blank'" :rel="a.url && 'noopener noreferrer'" class="award block h-full rounded-2xl border border-night/10 bg-white/60 p-5">
+                  <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">{{ a.date }}</p>
+                  <p class="mt-1 font-display text-2xl leading-tight">{{ a.title }}<span v-if="a.url" class="award__arrow ml-1 text-xl text-coral-ink" aria-hidden="true">↗</span></p>
+                  <p class="mt-1 text-sm text-dusk">{{ a.detail }}</p>
+                </component>
               </li>
             </ul>
           </div>
@@ -226,7 +228,7 @@ useSeoMeta({
               </span>
               <span class="flex items-baseline gap-4 text-sm text-dusk">
                 {{ pub.venue }} · {{ pub.date }}
-                <a v-for="l in pub.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="font-semibold text-coral-ink hover:underline">{{ l.label }} ↗</a>
+                <a v-for="l in pub.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap font-semibold text-coral-ink hover:underline">{{ l.label }} ↗</a>
               </span>
             </li>
           </ul>
@@ -361,6 +363,11 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* the gold only shows where the background is, and the background ends at the text box.
+     Italic letters reach past it (the tail of the J), so the box is padded out on every side
+     and the side margins take the padding back, so the text does not move */
+  padding: 0.1em 0.15em 0.3em;
+  margin-inline: -0.15em;
 }
 /* inside a sheen the words must stay plain inline text: background-clip:text on the parent
    only paints its own inline text, so word boxes (inline-block) would turn invisible */
@@ -380,6 +387,12 @@ html {
   box-shadow: 0 0 22px 2px rgb(169 166 214 / 0.35), 0 0 60px 10px rgb(57 48 160 / 0.5);
 }
 .glow-soft:active { transform: scale(0.96); }
+
+/* Award cards link to their source: the border warms up and the arrow nudges out on hover */
+a.award { transition: border-color 0.3s, background-color 0.3s; }
+a.award:hover, a.award:focus-visible { border-color: rgb(184 67 42 / 0.5); background-color: #fff; }
+.award__arrow { display: inline-block; transition: transform 0.3s var(--ease-out); }
+a.award:hover .award__arrow { transform: translate(2px, -2px); }
 
 /* Cards lift towards the cursor */
 .lift { transition: transform 0.4s var(--ease-out), border-color 0.4s, background-color 0.4s; }

@@ -63,25 +63,25 @@ const { active } = useScrollFrame(root, (el, r, vh) => {
       <div class="story__stage">
         <!-- a still image keeps its own shape, so a screenshot is never cropped -->
         <div class="story__frame" :class="{ 'story__frame--fit': project.image && !project.video && !project.videos?.length }">
-          <template v-if="project.videos?.length">
-            <video :key="clip.src" :src="clip.src" :poster="clip.poster" autoplay muted loop playsinline aria-hidden="true" />
-            <div class="absolute left-3 top-3 flex gap-1 rounded-full bg-night/70 p-1 backdrop-blur" role="tablist" :aria-label="ui.chooseClip">
-              <button
-                v-for="(v, i) in project.videos"
-                :key="v.src"
-                role="tab"
-                :aria-selected="i === clipIndex"
-                class="rounded-full px-3 py-1 text-xs font-medium transition"
-                :class="i === clipIndex ? 'bg-coral text-night' : 'text-cream hover:bg-cream/10'"
-                @click="clipIndex = i"
-              >{{ v.label }}</button>
-            </div>
-          </template>
+          <video v-if="project.videos?.length" :key="clip.src" :src="clip.src" :poster="clip.poster" autoplay muted loop playsinline aria-hidden="true" />
           <video v-else-if="project.video" :src="project.video" :poster="project.image ?? undefined" autoplay muted loop playsinline aria-hidden="true" />
-          <img v-else-if="project.image" :src="project.image" :alt="project.name" loading="lazy" />
+          <img v-else-if="project.image" :src="project.image" :alt="project.name" :width="project.imageSize?.[0]" :height="project.imageSize?.[1]" loading="lazy" />
           <div v-else-if="project.logos?.length" class="story__logos">
             <img v-for="l in project.logos" :key="l.src" :src="l.src" :alt="l.alt" loading="lazy" />
           </div>
+        </div>
+        <!-- clip tabs: below the video on phones, where three labels do not fit over it;
+             over its top left corner from tablet width up -->
+        <div v-if="project.videos?.length" class="story__tabs mt-3 flex flex-wrap gap-2 sm:absolute sm:left-3 sm:top-3 sm:mt-0 sm:gap-1 sm:rounded-full sm:bg-night/70 sm:p-1 sm:backdrop-blur" role="tablist" :aria-label="ui.chooseClip">
+          <button
+            v-for="(v, i) in project.videos"
+            :key="v.src"
+            role="tab"
+            :aria-selected="i === clipIndex"
+            class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition"
+            :class="i === clipIndex ? 'bg-coral text-night' : 'text-cream ring-1 ring-cream/20 hover:bg-cream/10 sm:ring-0'"
+            @click="clipIndex = i"
+          >{{ v.label }}</button>
         </div>
       </div>
 
@@ -182,5 +182,7 @@ const { active } = useScrollFrame(root, (el, r, vh) => {
   opacity: calc(var(--open) * 3);
   transform: translate3d(calc((1 - var(--open)) * 8%), 0, 0) scale(calc(0.9 + 0.1 * var(--open)));
 }
+/* the tabs sit outside the frame, so they fade in once it has opened */
+.story--scroll .story__tabs { opacity: clamp(0, calc(var(--open) * 3 - 2), 1); }
 .story--scroll .story__frame > :is(video, img) { transform: scale(calc(1.25 - 0.25 * var(--open))); }
 </style>
