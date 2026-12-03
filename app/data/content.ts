@@ -7,12 +7,14 @@ export const description = "Master's student at ZHAW InIT in the Distributed Sys
 
 export const about = `I work on agentic AI for robots on long-horizon tasks: systems that break a goal into many steps, carry them out, and keep going when a step fails. I come from software engineering. My bachelor's thesis is where I found my passion for robotics.`
 
-export const robots = ['Go2', 'SO-101', 'Piper', 'TurtleBot3', 'Summit', 'G1', 'Galaxea']
+export const robots = ['Go2', 'SO-101', 'Piper', 'TurtleBot3', 'Summit']
+// shown greyed out: I start working with these in January 2027
+export const robotsSoon = ['G1', 'Galaxea']
 
 export type Link = { label: string, url: string }
 
 export const highlights: { title: string, detail: string, period: string }[] = [
-  { title: 'Founding the ZHAW Robotics & AI Club', detail: 'A student club for building and testing robots together', period: '02/2027' },
+  { title: 'Founding the ZHAW Robotics & AI Club', detail: 'A student club for building and testing robots together', period: 'Coming soon' },
   { title: 'Hirschmann Scholarship', detail: 'Awarded for excellent academic performance', period: '2026' },
   { title: '2nd place - Handelskammer award', detail: 'Bachelor thesis award', period: '2026' }
 ]
@@ -148,8 +150,9 @@ export const publications: { title: string, authors: string[], venue: string, da
 ]
 
 // Public site: only what is current. The full CV lives on LinkedIn (linked from this section)
-export const now: { title: string, org: string, period: string, link?: Link, pdf?: Link }[] = [
-  { title: 'Lab Manager', org: 'Winterthur Robotics Lab', period: 'since 12/2026', link: { label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' } },
+// upcoming: shown greyed out with a small label, e.g. while a role is not official yet
+export const now: { title: string, org: string, period: string, link?: Link, pdf?: Link, upcoming?: string }[] = [
+  { title: 'Lab Manager', org: 'Winterthur Robotics Lab', period: 'since 12/2026', upcoming: 'Upcoming', link: { label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' } },
   { title: 'Research Assistant', org: 'ZHAW InIT · Distributed Systems Group', period: 'since 09/2026', link: { label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' } },
   { title: 'MSc Computer Science', org: 'ZHAW', period: '2026 - 2029', link: { label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/institutes-centres/init/mse-study' } },
   { title: 'BSc Computer Science, summa cum laude', org: 'ZHAW', period: '2026', link: { label: 'About the programme', url: 'https://www.zhaw.ch/en/engineering/study/bachelors-degree-programmes/computer-science#c12683' }, pdf: { label: 'Diploma & grades', url: '/certificates/bsc-diploma.pdf' } }

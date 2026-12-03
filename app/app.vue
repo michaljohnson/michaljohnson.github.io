@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { role, affiliation, description, about, robots, highlights, projects, publications, now, certifications, beyond, skills } from '~/data/content'
+import { role, affiliation, description, about, robots, robotsSoon, highlights, projects, publications, now, certifications, beyond, skills } from '~/data/content'
 
 const config = useRuntimeConfig()
 const profile = {
@@ -19,6 +19,7 @@ const sections = [
   { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'now', label: 'Now' },
+  { id: 'publications', label: 'Publications' },
   { id: 'contact', label: 'Contact' }
 ]
 const menuOpen = ref(false)
@@ -102,7 +103,7 @@ useSeoMeta({
           <span class="text-coral">keep going when a step fails.</span>
         </p>
         <div class="mt-10 flex flex-wrap gap-3">
-          <a v-if="profile.email" :href="'mailto:' + profile.email" class="glow rounded-full bg-coral px-6 py-3 font-semibold text-night">Get in touch</a>
+          <a href="#contact" class="glow rounded-full bg-coral px-6 py-3 font-semibold text-night">Get in touch</a>
           <a href="#work" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">See my work</a>
         </div>
       </div>
@@ -169,6 +170,7 @@ useSeoMeta({
               <h3 class="text-xs uppercase tracking-[0.14em] text-dusk">Robots I work with</h3>
               <ul class="mt-4 flex flex-wrap gap-2" data-reveal="cascade">
                 <li v-for="r in robots" :key="r" class="rounded-full bg-night px-4 py-1.5 text-sm text-cream">{{ r }}</li>
+                <li v-for="r in robotsSoon" :key="r" class="rounded-full border border-dashed border-night/30 px-4 py-1.5 text-sm text-dusk" :title="r + ': from January 2027'">{{ r }} <span class="text-xs opacity-80">· from 01/2027</span></li>
               </ul>
             </div>
             <dl class="grid gap-4" data-reveal="cascade">
@@ -187,8 +189,8 @@ useSeoMeta({
           <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">Now</p>
           <h2 data-words class="mt-3 font-display text-6xl">What I'm <em class="text-coral-ink">doing.</em></h2>
           <ul class="mt-12 grid gap-4 md:grid-cols-2" data-reveal="cascade">
-            <li v-for="n in now" :key="n.title" class="rounded-2xl border border-night/10 bg-white/60 p-6">
-              <p class="text-sm text-dusk">{{ n.period }}</p>
+            <li v-for="n in now" :key="n.title" class="rounded-2xl border p-6" :class="n.upcoming ? 'border-dashed border-night/20 [filter:grayscale(1)_opacity(0.6)]' : 'border-night/10 bg-white/60'">
+              <p class="text-sm text-dusk">{{ n.period }}<span v-if="n.upcoming" class="ml-2 rounded-full bg-night/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider">{{ n.upcoming }}</span></p>
               <p class="mt-1 font-display text-3xl leading-tight">{{ n.title }}</p>
               <p class="mt-1 text-sm font-medium text-violet">{{ n.org }}</p>
               <p v-if="n.link || n.pdf" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-coral-ink">
@@ -238,8 +240,9 @@ useSeoMeta({
             <a v-if="profile.email" :href="'mailto:' + profile.email" class="glow grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full bg-coral text-night" aria-label="Send me an email" title="Send me an email">
               <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
             </a>
+            <!-- without an email address, LinkedIn is the way to reach me, so it gets the main button -->
+            <a v-if="profile.linkedin" :href="'https://' + profile.linkedin" target="_blank" rel="noopener noreferrer" class="rounded-full px-6 py-3 font-semibold" :class="profile.email ? 'glow-soft border border-cream/25' : 'glow bg-coral text-night'">LinkedIn ↗</a>
             <a v-if="profile.github" :href="'https://' + profile.github" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">GitHub ↗</a>
-            <a v-if="profile.linkedin" :href="'https://' + profile.linkedin" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">LinkedIn ↗</a>
             <a v-if="profile.orcid" :href="'https://orcid.org/' + profile.orcid" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">ORCID ↗</a>
           </div>
         </div>
