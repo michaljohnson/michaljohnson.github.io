@@ -1,330 +1,383 @@
 <script setup lang="ts">
-const config = useRuntimeConfig()
+import { role, affiliation, description, about, robots, highlights, projects, publications, now, certifications, beyond, skills } from '~/data/content'
 
+const config = useRuntimeConfig()
 const profile = {
   name: config.public.name,
-  title: config.public.title,
   email: config.public.email,
   location: config.public.location,
   github: config.public.github,
-  linkedin: config.public.linkedin
+  linkedin: config.public.linkedin,
+  orcid: config.public.orcid
 }
+const [firstName, ...rest] = (profile.name || '').split(' ')
+const lastName = rest.join(' ')
 
-const about = `Software Engineering student with a strong interest in software architecture and IT project management.
+const stories = projects
 
-Experience in full-stack development, machine learning PoCs, and modern backend/frontend technologies. I care about clean architecture, maintainable code, and well-structured systems that scale in real-world environments.
-
-I love teaming up with other devs to build cool stuff and fix problems. `
-
-const languages = [
-  { name: 'Deutsch', level: 'Muttersprache' },
-  { name: 'Englisch', level: 'C2' },
-  { name: 'Französisch', level: 'B2' }
+const sections = [
+  { id: 'work', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'now', label: 'Now' },
+  { id: 'contact', label: 'Contact' }
 ]
+const menuOpen = ref(false)
 
-const skills = [
-  { category: 'Programmierung', items: ['Java', 'Python', 'TypeScript', 'JavaScript', 'C', 'C#'] },
-  { category: 'Frameworks', items: ['Spring Boot', 'React', 'Svelte', 'SvelteKit', 'FastAPI'] },
-  { category: 'DevOps & Tools', items: ['Docker', 'Git', 'GitHub Actions', 'Gradle', 'Bruno'] },
-  { category: 'Datenbanken & ML', items: ['PostgreSQL', 'H2', 'scikit-learn', 'XGBoost', 'MLflow'] },
-  { category: 'Workflow & API', items: ['Camunda 8', 'Flowable', 'Swagger', 'REST', 'WebSocket'] }
-]
+// The hero is a pinned scroll track: the first part turns the brain into the robot,
+// the last part zooms the text out and fades it before the page moves on
+const hero = ref<HTMLElement | null>(null)
+const morph = ref(0)
+const { active: heroScroll } = useScrollFrame(hero, (el, r, vh) => {
+  const p = clamp(-r.top / Math.max(1, r.height - vh))
+  morph.value = range(p, 0.05, 0.65)
+  el.style.setProperty('--hp', range(p, 0.8, 1).toFixed(4))
+})
 
-const experience = [
-  {
-    role: 'Teaching Assistant - Software Entwicklung',
-    company: 'ZHAW',
-    period: '02/2026 - 06/2026',
-    description: 'Unterstützung in der Lehre für Software Entwicklung'
-  },
-  {
-    role: 'Software Developer - Praktikum',
-    company: 'Hostpoint AG',
-    period: '07/2025 - 09/2025',
-    description: 'Entwicklung von Backend-Services und Workflow-Automatisierung'
-  },
-  {
-    role: 'Fachlehrperson Naturwissenschaften',
-    company: 'Gymnasium NSZ',
-    period: '03/2019 - 09/2020',
-    description: 'Unterricht in naturwissenschaftlichen Fächern'
-  }
-]
+const siteUrl = config.public.siteUrl
+useHead({
+  htmlAttrs: { lang: 'en' },
+  title: `${profile.name} – ${role}`,
+  link: [
+    { rel: 'canonical', href: siteUrl + '/' },
+    // the SVG monogram for modern browsers, the .ico for old ones, the PNG for iPhone home screens
+    { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+    { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+  ]
+})
 
-const education = [
-  {
-    degree: 'Bachelor of Engineering in Informatik',
-    school: 'ZHAW',
-    period: '2023 - heute',
-    note: 'Notendurchschnitt: 5.39'
-  },
-  {
-    degree: 'Bachelor of Science in Informatik',
-    school: 'UZH',
-    period: '2021 - 2023',
-    note: 'Notendurchschnitt: 5.1'
-  }
-]
-
-const certifications = [
-  { name: 'Certified Professional for Software Architecture', issuer: 'iSQI GmbH', year: '2025' },
-  { name: 'Certified Professional for Requirements Engineering', issuer: 'iSQI GmbH', year: '2025' },
-  { name: 'Certificate Proficiency English C2', issuer: 'International Language Centers', year: '2017' }
-]
-
-const projects = [
-  {
-    name: 'Abuse Detection Service',
-    client: 'Hostpoint AG',
-    description: 'Service zur automatischen Erkennung betrügerischer Domainbestellungen. Evaluierung verschiedener ML-Modelle zur Erstellung eines Scoring-Systems.',
-    tech: ['Python', 'scikit-learn', 'XGBoost', 'FastAPI', 'PostgreSQL', 'Docker', 'MLflow'],
-    image: '/project-abuse-detection.png'
-  },
-  {
-    name: 'Modulwahl Tool',
-    client: 'ZHAW IT Department',
-    description: 'Webapplikation zur Verwaltung von Modul-Wahlen mit automatischer ECTS- und Kapazitätsprüfung. Produktiv im Einsatz für ~300 Studierende pro Wahlgang.',
-    tech: ['Java', 'Spring Boot', 'React', 'TypeScript', 'PostgreSQL', 'Docker', 'WebSocket'],
-    image: '/project-modulwahl.png'
-  },
-  {
-    name: 'ESY-Monitor',
-    client: 'campingfisch GmbH',
-    description: 'Modernisierung einer nativen Android Monitoring-App mit Datenvisualisierung. Aktualisierung, Code-Refactoring und Deployment im Google Play Store.',
-    tech: ['Android SDK', 'Java', 'Gradle', 'AndroidX', 'AndroidPlot'],
-    image: null
-  },
-  {
-    name: 'PoC Workflow-Engines',
-    client: 'Hostpoint AG',
-    description: 'Evaluation und Vergleich von Workflow-Engines zur Automatisierung von Business-Prozessen. BPMN-Modellierung und Empfehlung basierend auf definierten Kriterien.',
-    tech: ['Java', 'Spring Boot', 'Docker', 'Camunda', 'Flowable', 'Kogito', 'jBPM'],
-    image: null
-  },
-  {
-    name: 'Lernello',
-    client: 'ZHAW & Wild Armaturen AG',
-    description: 'KI-gestützte Lernplattform zur Optimierung betrieblicher Weiterbildung mit automatisierter Erstellung interaktiver Lerneinheiten und Prüfungen.',
-    tech: ['Java', 'Spring Boot', 'Svelte', 'SvelteKit', 'TailwindCSS', 'Docker'],
-    image: null
-  }
-]
+// Open Graph: the preview card LinkedIn and messengers show when the link is shared
+useSeoMeta({
+  description,
+  ogTitle: `${profile.name} – ${role}`,
+  ogDescription: description,
+  ogUrl: siteUrl + '/',
+  ogImage: siteUrl + '/og-image.jpg',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  twitterCard: 'summary_large_image',
+  ogType: 'website'
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-gray-900 font-sans">
+  <div class="min-h-screen bg-night text-cream antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-coral focus:px-3 focus:py-2 focus:text-night">Skip to content</a>
+
     <!-- Navigation -->
-    <nav class="fixed top-0 w-full bg-white/80 backdrop-blur-sm border-b border-gray-200 z-50">
-      <div class="max-w-6xl mx-auto px-6 py-4 flex justify-center items-center">
-        <div class="flex gap-8 text-sm font-medium tracking-wider">
-          <a href="#about" class="text-gray-700 hover:text-rose-500 transition uppercase">Über mich</a>
-          <a href="#skills" class="text-gray-700 hover:text-rose-500 transition uppercase">Skills</a>
-          <a href="#projects" class="text-gray-700 hover:text-rose-500 transition uppercase">Projekte</a>
-          <a href="#experience" class="text-gray-700 hover:text-rose-500 transition uppercase">Erfahrung</a>
-          <a href="#contact" class="text-gray-700 hover:text-rose-500 transition uppercase">Kontakt</a>
-        </div>
+    <header class="site-header fixed inset-x-0 top-0 z-50 h-16 border-b border-transparent backdrop-blur-md transition-colors duration-300">
+      <div class="mx-auto flex h-full max-w-6xl items-center justify-between px-6">
+        <a href="#top" :aria-label="profile.name + ', to the top'">
+          <SiteLogo class="h-10 w-auto" />
+        </a>
+        <nav class="hidden gap-8 text-sm md:flex">
+          <a v-for="s in sections" :key="s.id" :href="'#' + s.id" class="text-lavender transition hover:text-cream">{{ s.label }}</a>
+        </nav>
+        <button class="p-1 text-lavender md:hidden" aria-label="Menu" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path v-if="menuOpen" stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+            <path v-else stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
       </div>
-    </nav>
+      <nav v-if="menuOpen" class="flex flex-col items-center gap-4 border-t border-cream/10 bg-night px-6 py-4 text-sm md:hidden">
+        <a v-for="s in sections" :key="s.id" :href="'#' + s.id" class="text-lavender hover:text-cream" @click="menuOpen = false">{{ s.label }}</a>
+      </nav>
+    </header>
 
     <!-- Hero -->
-    <section class="min-h-screen relative flex flex-col justify-center items-center text-center px-6 pt-16">
-      <!-- Background Image -->
-      <div class="absolute inset-0 z-0">
-        <img src="/hero.jpg" alt="" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-black/40"></div>
+    <section id="top" ref="hero" class="hero relative" :class="heroScroll ? 'h-[230vh]' : ''">
+      <div class="sticky top-0 flex min-h-[100dvh] items-center overflow-hidden pt-16">
+      <div class="hero__glow" aria-hidden="true" />
+      <div class="hero__brain absolute inset-y-0 right-0 w-full opacity-40 md:w-[58%] md:opacity-100">
+        <HeroBrain :morph="morph" />
       </div>
-
-      <!-- Content -->
-      <h1 class="relative z-10 text-5xl md:text-6xl font-bold text-white mb-4">{{ profile.name }}</h1>
-      <p class="relative z-10 text-2xl text-white/90 mb-8">{{ profile.title }}</p>
-      <p class="relative z-10 text-lg text-white/80 mb-10">{{ profile.location }}</p>
-
-      <!-- Social Icons -->
-      <div class="relative z-10 flex gap-4">
-        <a :href="'mailto:' + profile.email" class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center hover:bg-gray-700 transition">
-          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
-            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
-          </svg>
-        </a>
-        <a :href="'https://' + profile.github" target="_blank" class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center hover:bg-gray-700 transition">
-          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-          </svg>
-        </a>
-        <a :href="'https://' + profile.linkedin" target="_blank" class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center hover:bg-gray-700 transition">
-          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-          </svg>
-        </a>
+      <div class="hero__inner relative mx-auto w-full max-w-6xl px-6">
+        <p class="text-xs uppercase tracking-[0.14em] text-lavender">{{ profile.location }} · {{ affiliation }}</p>
+        <h1 class="mt-4 max-w-xl font-display text-[clamp(4rem,2rem+8vw,9.5rem)] leading-[0.88] tracking-tight">
+          {{ firstName }} <span class="italic text-sun" data-sheen>{{ lastName }}</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-xl leading-relaxed text-lavender md:text-2xl">
+          I build <span class="text-cream">agentic AI for robots</span> that plan, act and
+          <span class="text-coral">keep going when a step fails.</span>
+        </p>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <a v-if="profile.email" :href="'mailto:' + profile.email" class="glow rounded-full bg-coral px-6 py-3 font-semibold text-night">Get in touch</a>
+          <a href="#work" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">See my work</a>
+        </div>
+      </div>
+      <a href="#work" class="absolute bottom-8 left-1/2 -translate-x-1/2 text-lavender transition hover:text-cream" aria-label="Scroll to work">
+        <svg class="h-6 w-6 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+      </a>
       </div>
     </section>
 
-    <main class="max-w-6xl mx-auto">
-      <!-- About Section -->
-      <section id="about" class="py-24 px-6">
-        <div class="grid md:grid-cols-2 gap-16 items-center">
-          <div>
-            <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Über mich</p>
-            <h2 class="text-4xl font-bold text-rose-500 mb-6">Software Entwicklerin</h2>
-            <p class="text-gray-600 leading-relaxed mb-8">{{ about }}</p>
+    <main id="main">
+      <!-- Highlights -->
+      <section class="mx-auto max-w-6xl px-6">
+        <ul class="grid gap-4 md:grid-cols-3" data-reveal="cascade">
+          <li v-for="h in highlights" :key="h.title" class="lift rounded-2xl border border-cream/10 bg-violet/30 p-6">
+            <p class="text-xs uppercase tracking-[0.14em] text-sun">{{ h.period }}</p>
+            <p class="mt-2 font-display text-2xl leading-tight">{{ h.title }}</p>
+            <p class="mt-1 text-sm text-lavender">{{ h.detail }}</p>
+          </li>
+        </ul>
+      </section>
 
-            <div class="flex flex-wrap gap-3">
-              <div v-for="lang in languages" :key="lang.name" class="px-4 py-2 bg-gray-100 rounded">
-                <span class="font-medium">{{ lang.name }}</span>
-                <span class="text-gray-500 ml-2">{{ lang.level }}</span>
-              </div>
+      <!-- Beyond the lab: the personal part, with the portrait -->
+      <section class="mt-24 bg-cream py-28 text-night">
+        <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-[0.8fr_1.4fr] md:gap-16">
+          <figure class="portrait relative mx-auto w-full max-w-sm" data-reveal="zoom">
+            <img src="/portrait.jpg" :alt="profile.name" width="579" height="724" loading="lazy" class="relative z-[1] aspect-[4/5] w-full rounded-[2rem] object-cover shadow-[0_30px_70px_rgb(20_17_89/0.25)]" />
+            <!-- coral and sun shapes peeking out behind the photo -->
+            <span class="absolute -bottom-5 -right-5 h-2/3 w-2/3 rounded-[2rem] bg-coral" aria-hidden="true" />
+            <span class="absolute -left-4 -top-4 h-20 w-20 rounded-full bg-sun" aria-hidden="true" />
+          </figure>
+          <div>
+            <div data-parallax="30">
+              <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">Beyond the lab</p>
+              <h2 data-words class="mt-4 font-display text-[clamp(2.75rem,1.6rem+3.6vw,5rem)] leading-[1.02]">{{ beyond.heading }}</h2>
             </div>
-          </div>
-          <div class="h-80 rounded-lg overflow-hidden">
-            <img src="/profile.png" alt="Michal Johnson" class="w-full h-full object-cover object-top" />
+            <div data-reveal>
+              <p class="mt-8 max-w-xl text-lg leading-relaxed text-dusk">{{ beyond.text }}</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Skills Section -->
-      <section id="skills" class="py-24 px-6 bg-gray-50">
-        <div class="text-center mb-16">
-          <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Technologien</p>
-          <h2 class="text-4xl font-bold text-rose-500">Skills & Zertifikate</h2>
+      <!-- Work: the scroll stories -->
+      <section id="work" class="scroll-mt-16 pb-24 pt-32">
+        <div class="mx-auto max-w-6xl px-6" data-parallax>
+          <p class="text-xs uppercase tracking-[0.14em] text-coral">Selected work</p>
+          <h2 data-words class="mt-3 max-w-3xl font-display text-[clamp(2.75rem,1.6rem+3.6vw,5rem)] leading-[1.02]">
+            From research robots to software <span class="italic text-sun" data-sheen>people use every day.</span>
+          </h2>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          <div v-for="skill in skills" :key="skill.category" class="bg-white p-6 rounded-lg">
-            <h3 class="font-semibold mb-4 text-rose-500">{{ skill.category }}</h3>
-            <div class="flex flex-wrap gap-2">
-              <span
-                v-for="item in skill.items"
-                :key="item"
-                class="px-3 py-1 bg-gray-100 rounded-full text-sm"
-              >
-                {{ item }}
+        <ProjectStory v-for="p in stories" :key="p.name" :project="p" />
+
+      </section>
+
+      <!-- About: the first light section -->
+      <section id="about" class="scroll-mt-16 bg-cream py-32 text-night">
+        <div class="mx-auto max-w-6xl px-6">
+          <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">About me</p>
+          <RevealText :text="about" class="mt-6 max-w-4xl font-display text-[clamp(2rem,1.3rem+2.4vw,3.5rem)] leading-[1.1]" />
+
+          <div class="mt-20 grid gap-12 md:grid-cols-2">
+            <div>
+              <h3 class="text-xs uppercase tracking-[0.14em] text-dusk">Robots I work with</h3>
+              <ul class="mt-4 flex flex-wrap gap-2" data-reveal="cascade">
+                <li v-for="r in robots" :key="r" class="rounded-full bg-night px-4 py-1.5 text-sm text-cream">{{ r }}</li>
+              </ul>
+            </div>
+            <dl class="grid gap-4" data-reveal="cascade">
+              <div v-for="s in skills" :key="s.label" class="grid grid-cols-[8rem_1fr] gap-4 border-b border-night/10 pb-3">
+                <dt class="text-sm font-semibold">{{ s.label }}</dt>
+                <dd class="text-sm text-dusk">{{ s.items }}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- Now: only what is current; the full CV is on LinkedIn -->
+      <section id="now" class="scroll-mt-16 border-t border-night/10 bg-cream py-32 text-night">
+        <div class="mx-auto max-w-6xl px-6">
+          <p class="text-xs uppercase tracking-[0.14em] text-coral-ink">Now</p>
+          <h2 data-words class="mt-3 font-display text-6xl">What I'm <em class="text-coral-ink">doing.</em></h2>
+          <ul class="mt-12 grid gap-4 md:grid-cols-2" data-reveal="cascade">
+            <li v-for="n in now" :key="n.title" class="rounded-2xl border border-night/10 bg-white/60 p-6">
+              <p class="text-sm text-dusk">{{ n.period }}</p>
+              <p class="mt-1 font-display text-3xl leading-tight">{{ n.title }}</p>
+              <p class="mt-1 text-sm font-medium text-violet">{{ n.org }}</p>
+              <p v-if="n.link || n.pdf" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-coral-ink">
+                <a v-if="n.link" :href="n.link.url" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ n.link.label }} ↗</a>
+                <a v-if="n.pdf" :href="n.pdf.url" target="_blank" rel="noopener" class="hover:underline">{{ n.pdf.label }} ↗</a>
+              </p>
+            </li>
+          </ul>
+          <!-- Publications and certifications: plain lists in the same style -->
+          <h3 id="publications" class="mt-16 scroll-mt-24 text-xs uppercase tracking-[0.14em] text-dusk">Publications</h3>
+          <ul class="mt-4" data-reveal="cascade">
+            <li v-for="pub in publications" :key="pub.title" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-night/10 py-5">
+              <span class="max-w-3xl">
+                <span class="block font-display text-2xl leading-tight">{{ pub.title }}</span>
+                <span class="mt-1 block text-sm text-dusk">
+                  <template v-for="(a, i) in pub.authors" :key="a"><span :class="i === 0 ? 'font-semibold text-night' : ''">{{ a }}</span><template v-if="i < pub.authors.length - 1">, </template></template>
+                </span>
               </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Certifications -->
-        <div class="grid md:grid-cols-3 gap-6">
-          <div v-for="cert in certifications" :key="cert.name" class="bg-white p-6 rounded-lg">
-            <p class="font-medium text-gray-900">{{ cert.name }}</p>
-            <p class="text-sm text-gray-500 mt-1">{{ cert.issuer }} - {{ cert.year }}</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Projects Section -->
-      <section id="projects" class="py-24 px-6">
-        <div class="text-center mb-16">
-          <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Portfolio</p>
-          <h2 class="text-4xl font-bold text-rose-500">Projekte</h2>
-        </div>
-
-        <div class="space-y-12">
-          <div v-for="(project, index) in projects" :key="project.name">
-            <div class="grid md:grid-cols-2 gap-12 items-center" :class="index % 2 === 1 ? 'md:flex-row-reverse' : ''">
-              <div :class="index % 2 === 1 ? 'md:order-2' : ''">
-                <div v-if="project.image" class="h-64 rounded-lg overflow-hidden">
-                  <img :src="project.image" :alt="project.name" class="w-full h-full object-cover" />
-                </div>
-                <div v-else class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
-                  <span class="text-gray-400">Projekt-Bild</span>
-                </div>
-              </div>
-              <div :class="index % 2 === 1 ? 'md:order-1' : ''">
-                <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">{{ project.client }}</p>
-                <h3 class="text-2xl font-bold text-rose-500 mb-4">{{ project.name }}</h3>
-                <p class="text-gray-600 mb-6">{{ project.description }}</p>
-                <div class="flex flex-wrap gap-2">
-                  <span
-                    v-for="tech in project.tech"
-                    :key="tech"
-                    class="px-3 py-1 bg-rose-50 text-rose-600 rounded-full text-sm"
-                  >
-                    {{ tech }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+              <span class="flex items-baseline gap-4 text-sm text-dusk">
+                {{ pub.venue }} · {{ pub.date }}
+                <a v-for="l in pub.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="font-semibold text-coral-ink hover:underline">{{ l.label }} ↗</a>
+              </span>
+            </li>
+          </ul>
+          <h3 class="mt-16 text-xs uppercase tracking-[0.14em] text-dusk">Certifications</h3>
+          <ul class="mt-4" data-reveal="cascade">
+            <li v-for="c in certifications" :key="c.name" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-night/10 py-4">
+              <span class="font-display text-2xl leading-tight">{{ c.name }}</span>
+              <span class="flex items-baseline gap-4 text-sm text-dusk">
+                {{ c.issuer }} · {{ c.date }}
+                <a v-if="c.pdf" :href="c.pdf" target="_blank" rel="noopener" class="font-semibold text-coral-ink hover:underline">Certificate ↗</a>
+              </span>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <!-- Experience Section -->
-      <section id="experience" class="py-24 px-6 bg-gray-50">
-        <div class="grid md:grid-cols-2 gap-16 items-start">
-          <div class="bg-gray-100 h-96 rounded-lg flex items-center justify-center">
-            <span class="text-gray-400">Bild-Platzhalter</span>
+      <!-- Contact -->
+      <section id="contact" class="relative scroll-mt-16 overflow-hidden py-32">
+        <div class="hero__glow" aria-hidden="true" />
+        <div class="relative mx-auto max-w-6xl px-6 text-center">
+          <p class="text-xs uppercase tracking-[0.14em] text-coral">Contact</p>
+          <h2 data-words class="mx-auto mt-4 max-w-4xl font-display text-[clamp(3rem,1.6rem+4.6vw,6.5rem)] leading-[1]">
+            Let's build robots that <span class="italic text-sun" data-sheen>finish the job.</span>
+          </h2>
+          <div class="mt-10 flex flex-wrap justify-center gap-3" data-reveal="zoom">
+            <a v-if="profile.email" :href="'mailto:' + profile.email" class="glow grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full bg-coral text-night" aria-label="Send me an email" title="Send me an email">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+            </a>
+            <a v-if="profile.github" :href="'https://' + profile.github" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">GitHub ↗</a>
+            <a v-if="profile.linkedin" :href="'https://' + profile.linkedin" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">LinkedIn ↗</a>
+            <a v-if="profile.orcid" :href="'https://orcid.org/' + profile.orcid" target="_blank" rel="noopener noreferrer" class="glow-soft rounded-full border border-cream/25 px-6 py-3 font-semibold">ORCID ↗</a>
           </div>
-          <div>
-            <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Karriere</p>
-            <h2 class="text-4xl font-bold text-rose-500 mb-8">Berufserfahrung</h2>
-
-            <div class="space-y-6">
-              <div v-for="job in experience" :key="job.company + job.role" class="border-l-2 border-rose-500 pl-6">
-                <div class="flex justify-between items-start mb-1">
-                  <h3 class="font-semibold">{{ job.role }}</h3>
-                </div>
-                <p class="text-rose-500 text-sm mb-1">{{ job.company }} | {{ job.period }}</p>
-                <p class="text-gray-600 text-sm">{{ job.description }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Education -->
-        <div class="grid md:grid-cols-2 gap-16 items-start mt-24">
-          <div>
-            <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Bildung</p>
-            <h2 class="text-4xl font-bold text-rose-500 mb-8">Ausbildung</h2>
-
-            <div class="space-y-6">
-              <div v-for="edu in education" :key="edu.school + edu.degree" class="border-l-2 border-rose-500 pl-6">
-                <h3 class="font-semibold">{{ edu.degree }}</h3>
-                <p class="text-rose-500 text-sm mb-1">{{ edu.school }} | {{ edu.period }}</p>
-                <p class="text-gray-600 text-sm">{{ edu.note }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="bg-gray-100 h-80 rounded-lg flex items-center justify-center">
-            <span class="text-gray-400">Bild-Platzhalter</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Contact Section -->
-      <section id="contact" class="py-24 px-6">
-        <div class="text-center mb-12">
-          <p class="text-gray-500 uppercase tracking-wider text-sm mb-2">Kontakt</p>
-          <h2 class="text-4xl font-bold text-rose-500 mb-4">Let's Connect</h2>
-          <p class="text-gray-600 max-w-2xl mx-auto">
-            Interessiert an einer Zusammenarbeit? Ich freue mich auf deine Nachricht.
-          </p>
-        </div>
-
-        <div class="flex justify-center gap-4">
-          <a :href="'mailto:' + profile.email" class="px-8 py-3 bg-rose-500 text-white rounded hover:bg-rose-600 transition font-medium">
-            E-Mail senden
-          </a>
-          <a :href="'https://' + profile.linkedin" target="_blank" class="px-8 py-3 border-2 border-rose-500 text-rose-500 rounded hover:bg-rose-50 transition font-medium">
-            LinkedIn
-          </a>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-rose-500 py-8">
-      <div class="max-w-6xl mx-auto px-6 text-center text-white text-sm">
-        {{ new Date().getFullYear() }} {{ profile.name }}
-      </div>
+    <footer class="border-t border-cream/10 py-8 text-center text-sm text-lavender">
+      © {{ profile.name }} 2026
     </footer>
   </div>
 </template>
 
 <style>
+/* Served from our own domain instead of Google Fonts, so visitors' IPs are not sent to Google */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+/* Headlines. SIL Open Font License, see /fonts/OFL-instrument-serif.txt */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-latin-italic.woff2') format('woff2');
+}
+
+:root {
+  --header-h: 4rem;
+  --violet: #3930A0;
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
 html {
-  scroll-behavior: smooth;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  background: #141159;
+}
+/* anchor links glide, except for people who asked their system for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Violet and coral light behind the hero and contact */
+.hero__glow {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 50% 60% at 75% 30%, rgb(57 48 160 / 0.7), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 85% 70%, rgb(239 111 78 / 0.22), transparent 70%);
+  pointer-events: none;
+}
+/* the light slowly drifts, so the background is never completely still */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__glow { animation: drift 18s ease-in-out infinite alternate; }
+}
+@keyframes drift {
+  0% { translate: 0 0; rotate: 0deg; }
+  50% { translate: -5vw 4vh; rotate: 6deg; }
+  100% { translate: 3vw -3vh; rotate: -4deg; }
+}
+
+/* ---- Scroll effects (app/plugins/fx.client.ts adds .fx to <html> only when motion is allowed) ---- */
+.site-header { background: rgb(20 17 89 / 0.35); }
+.is-scrolled .site-header { background: rgb(20 17 89 / 0.85); border-color: rgb(251 246 236 / 0.1); }
+
+.fx [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 2.5rem, 0);
+  filter: blur(6px);
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out), filter 0.9s var(--ease-out);
+}
+.fx [data-reveal="left"] { transform: translate3d(-3rem, 0, 0); }
+.fx [data-reveal="zoom"] { transform: scale(0.85); }
+.fx [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+/* cascade: the container stays, its children rise one after another */
+.fx [data-reveal="cascade"] { opacity: 1; transform: none; filter: none; }
+.fx [data-reveal="cascade"] > * {
+  opacity: 0;
+  transform: translate3d(0, 2rem, 0) scale(0.96);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.fx [data-reveal="cascade"].is-visible > * { opacity: 1; transform: none; }
+
+/* Heading words light up with scroll; 0.15 floor so the line is never invisible */
+.fx [data-words] .w { opacity: calc(0.15 + 0.85 * var(--w, 0)); display: inline-block; transform: translate3d(0, calc((1 - var(--w, 0)) * 0.4em), 0); }
+.fx [data-parallax] { translate: 0 var(--par, 0px); }
+
+/* Sheen: a bright band sweeps across the text as it scrolls through the screen */
+.fx [data-sheen] {
+  background-image: linear-gradient(100deg, #F6CB73 0%, #F6CB73 40%, #FFF4DA 50%, #F6CB73 60%, #F6CB73 100%);
+  background-size: 300% 100%;
+  background-position: calc(var(--sheen, 0) * 100%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* inside a sheen the words must stay plain inline text: background-clip:text on the parent
+   only paints its own inline text, so word boxes (inline-block) would turn invisible */
+.fx [data-sheen] .w { color: transparent; display: inline; transform: none; }
+
+/* Buttons glow up on hover/focus and flash brighter while pressed */
+.glow, .glow-soft { transition: box-shadow 0.45s var(--ease-out), transform 0.2s var(--ease-out), border-color 0.3s, background-color 0.3s; }
+.glow:hover, .glow:focus-visible {
+  box-shadow: 0 0 0 1px rgb(239 111 78 / 0.6), 0 0 24px 2px rgb(239 111 78 / 0.5), 0 0 70px 14px rgb(239 111 78 / 0.22);
+}
+.glow:active {
+  transform: scale(0.96);
+  box-shadow: 0 0 0 2px rgb(246 203 115 / 0.7), 0 0 34px 6px rgb(239 111 78 / 0.7), 0 0 100px 24px rgb(239 111 78 / 0.3);
+}
+.glow-soft:hover, .glow-soft:focus-visible {
+  border-color: rgb(251 246 236 / 0.7);
+  box-shadow: 0 0 22px 2px rgb(169 166 214 / 0.35), 0 0 60px 10px rgb(57 48 160 / 0.5);
+}
+.glow-soft:active { transform: scale(0.96); }
+
+/* Cards lift towards the cursor */
+.lift { transition: transform 0.4s var(--ease-out), border-color 0.4s, background-color 0.4s; }
+.lift:hover { transform: translateY(-6px); border-color: rgb(239 111 78 / 0.5); background-color: rgb(57 48 160 / 0.5); }
+
+/* Hero zooms out and fades as it scrolls away (--hp 0..1, set from app.vue) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__inner {
+    transform: scale(calc(1 - 0.12 * var(--hp, 0))) translateY(calc(var(--hp, 0) * 6rem));
+    opacity: calc(1 - 0.6 * var(--hp, 0));
+    transform-origin: 30% 50%;
+  }
+  .hero__glow { transform: scale(calc(1 + 0.4 * var(--hp, 0))); }
+  .hero__brain { translate: 0 calc(var(--hp, 0) * -4rem); filter: opacity(calc(1 - 0.6 * var(--hp, 0))); }
 }
 </style>

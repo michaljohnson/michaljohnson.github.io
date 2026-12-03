@@ -1,0 +1,52 @@
+# Builds the static site on every push to main and publishes it to GitHub Pages.
+# The personal values (name, email, ...) are not in git: they come from the repo's
+# Actions variables (Settings → Secrets and variables → Actions → Variables),
+# the same NUXT_PUBLIC_* names as in the local .env.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # also allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx nuxt generate
+        env:
+          NUXT_PUBLIC_NAME: ${{ vars.NUXT_PUBLIC_NAME }}
+          NUXT_PUBLIC_TITLE: ${{ vars.NUXT_PUBLIC_TITLE }}
+          NUXT_PUBLIC_EMAIL: ${{ vars.NUXT_PUBLIC_EMAIL }}
+          NUXT_PUBLIC_LOCATION: ${{ vars.NUXT_PUBLIC_LOCATION }}
+          NUXT_PUBLIC_GITHUB: ${{ vars.NUXT_PUBLIC_GITHUB }}
+          NUXT_PUBLIC_LINKEDIN: ${{ vars.NUXT_PUBLIC_LINKEDIN }}
+          NUXT_PUBLIC_ORCID: ${{ vars.NUXT_PUBLIC_ORCID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
