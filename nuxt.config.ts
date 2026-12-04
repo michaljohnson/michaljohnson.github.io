@@ -34,7 +34,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      siteUrl: 'https://michaljohnson.github.io', // switch to https://michaljohnson.ch once the domain points here
+      siteUrl: 'https://michaljohnson.ch',
       name: '',
       email: '',
       github: '',
