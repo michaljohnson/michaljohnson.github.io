@@ -2,7 +2,7 @@
 import { locales } from '~/data/content'
 
 const lang = useLocale()
-const { ui, role, affiliation, description, about, robots, robotsSoon, awards, projects, publications, now, certifications, beyond, skills } = useContent()
+const { ui, role, affiliation, description, about, robots, awards, projects, publications, now, certifications, beyond, skills } = useContent()
 
 const config = useRuntimeConfig()
 const profile = {
@@ -186,7 +186,6 @@ useSeoMeta({
               <h3 class="text-xs uppercase tracking-[0.14em] text-dusk">{{ ui.robots }}</h3>
               <ul class="mt-4 flex flex-wrap gap-2" data-reveal="cascade">
                 <li v-for="r in robots" :key="r" class="rounded-full bg-night px-4 py-1.5 text-sm text-cream">{{ r }}</li>
-                <li v-for="r in robotsSoon" :key="r" class="rounded-full border border-dashed border-night/30 px-4 py-1.5 text-sm text-dusk" >{{ r }} <span class="text-xs opacity-80">· {{ ui.robotsFrom }}</span></li>
               </ul>
             </div>
             <dl class="grid gap-4" data-reveal="cascade">

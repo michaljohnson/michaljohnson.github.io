@@ -65,7 +65,6 @@ export const ui = {
   },
   aboutMe: { en: 'About me', de: 'Über mich', fr: 'À propos de moi' },
   robots: { en: 'Robots I work with', de: 'Roboter, mit denen ich arbeite', fr: 'Robots avec lesquels je travaille' },
-  robotsFrom: { en: 'from 01/2027', de: 'ab 01/2027', fr: 'dès 01/2027' },
   now: {
     eyebrow: { en: 'Now', de: 'Aktuell', fr: 'Actuellement' },
     heading: { en: "What I'm", de: 'Woran ich gerade', fr: 'Ce qui m’occupe' },
@@ -105,8 +104,6 @@ export const about: Text = {
 }
 
 export const robots = ['Go2', 'SO-101', 'Piper', 'TurtleBot3', 'Summit']
-// shown greyed out: I start working with these in January 2027
-export const robotsSoon = ['G1', 'Galaxea']
 
 export type Link = { label: Text, url: string }
 
