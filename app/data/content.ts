@@ -320,9 +320,12 @@ const programme: T = { en: 'About the programme', de: 'Zum Studiengang', fr: 'Le
 // Public site: only what is current. The full CV lives on LinkedIn (linked from this section)
 // upcoming: the organisation is blurred out and a small label shown, while a role is not official yet
 export const now: { title: Text, org: Text, period: Text, links?: Link[], upcoming?: Text }[] = [
-  // not official yet: the lab is left out of the site (and this repo) entirely and shown as a
-  // blurred placeholder. Once official, delete `upcoming` and fill in org and links
-  { title: 'Lab Manager', org: '', period: { en: 'from 01/2027', de: 'ab 01/2027', fr: 'dès 01/2027' }, upcoming: { en: 'Upcoming', de: 'Demnächst', fr: 'Bientôt' } },
+  {
+    title: 'General Manager',
+    org: 'Winterthur Robotics Lab',
+    period: { en: 'from 01/2027', de: 'ab 01/2027', fr: 'dès 01/2027' },
+    links: [{ label: 'winterthur-robotics-lab.ch', url: 'https://winterthur-robotics-lab.ch/en' }]
+  },
   {
     title: { en: 'Research Assistant', de: 'Wissenschaftliche Assistentin', fr: 'Assistante de recherche' },
     org: 'ZHAW InIT · Distributed Systems Group',
