@@ -218,14 +218,15 @@ useSeoMeta({
           <!-- Publications and certifications: plain lists in the same style -->
           <h3 id="publications" class="mt-16 scroll-mt-24 text-xs uppercase tracking-[0.14em] text-dusk">{{ ui.publications }}</h3>
           <ul class="mt-4" data-reveal="cascade">
-            <li v-for="pub in publications" :key="pub.title" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-night/10 py-5">
-              <span class="max-w-3xl">
+            <!-- venue, date and links always on their own line under the authors -->
+            <li v-for="pub in publications" :key="pub.title" class="border-b border-night/10 py-5">
+              <span class="block max-w-3xl">
                 <span class="block font-display text-2xl leading-tight">{{ pub.title }}</span>
                 <span class="mt-1 block text-sm text-dusk">
                   <template v-for="(a, i) in pub.authors" :key="a"><span :class="i === 0 ? 'font-semibold text-night' : ''">{{ a }}</span><template v-if="i < pub.authors.length - 1">, </template></template>
                 </span>
               </span>
-              <span class="flex items-baseline gap-4 text-sm text-dusk">
+              <span class="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-dusk">
                 {{ pub.venue }} · {{ pub.date }}
                 <a v-for="l in pub.links" :key="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap font-semibold text-coral-ink hover:underline">{{ l.label }} ↗</a>
               </span>

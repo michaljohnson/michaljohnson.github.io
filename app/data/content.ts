@@ -169,8 +169,7 @@ export const projects: ProjectSource[] = [
       { src: '/projects/research-qwen.mp4', poster: '/projects/research-qwen.jpg', label: 'Qwen3.6 open · 4×' },
       { src: '/projects/research-claude.mp4', poster: '/projects/research-claude.jpg', label: 'Opus 5.5 · 8×' },
       { src: '/projects/research-bin.mp4', poster: '/projects/research-bin.jpg', label: 'Sonnet 4.6 · 20×' }
-    ],
-    links: [{ label: { en: 'More projects on our group site', de: 'Weitere Projekte unserer Gruppe', fr: 'Autres projets de notre groupe' }, url: 'https://dsy-robotics.robopaas.dev/' }]
+    ]
   },
   {
     // the title of the thesis and the paper, so it stays English everywhere
@@ -343,7 +342,6 @@ export const now: { title: Text, org: Text, period: Text, links?: Link[], upcomi
     org: 'ZHAW InIT · Distributed Systems Group',
     period: { en: 'since 09/2026', de: 'seit 09/2026', fr: 'depuis 09/2026' },
     links: [
-      { label: 'Distributed Systems for Robotics', url: 'https://dsy-robotics.robopaas.dev/' },
       { label: { en: 'Cloud Robotics on YouTube', de: 'Cloud Robotics auf YouTube', fr: 'Cloud Robotics sur YouTube' }, url: 'https://www.youtube.com/@cloudrobotics' }
     ]
   },
