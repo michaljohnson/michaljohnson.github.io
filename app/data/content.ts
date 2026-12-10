@@ -201,6 +201,7 @@ export const projects: ProjectSource[] = [
     ],
     fullVideo: '/projects/thesis-full.mp4',
     links: [
+      { label: { en: 'Full thesis (ZHAW)', de: 'Bachelorarbeit (ZHAW)', fr: 'Travail de bachelor (ZHAW)' }, url: 'https://digitalcollection.zhaw.ch/handle/11475/38340' },
       { label: { en: 'Paper on arXiv', de: 'Paper auf arXiv', fr: 'Article sur arXiv' }, url: 'https://arxiv.org/abs/2612.01746' },
       { label: { en: 'multi_agent on GitHub', de: 'multi_agent auf GitHub', fr: 'multi_agent sur GitHub' }, url: 'https://github.com/michaljohnson/multi_agent' },
       { label: { en: 'skill_based on GitHub', de: 'skill_based auf GitHub', fr: 'skill_based sur GitHub' }, url: 'https://github.com/michaljohnson/skill_based' }
@@ -311,6 +312,17 @@ export const publications: { title: string, authors: string[], venue: Text, date
     links: [
       { label: 'arXiv', url: 'https://arxiv.org/abs/2612.01746' },
       { label: 'PDF', url: 'https://arxiv.org/pdf/2612.01746' }
+    ]
+  },
+  {
+    title: 'An evaluation of agentic-AI approaches for long-horizon robotic tasks',
+    authors: ['Michal Johnson'],
+    venue: { en: "Bachelor's thesis · ZHAW", de: 'Bachelorarbeit · ZHAW', fr: 'Travail de bachelor · ZHAW' },
+    date: '06/2026',
+    summary: 'Builds a modular control architecture on the Model Context Protocol that lets an LLM drive a Summit XL mobile manipulator on ROS 2, and compares three agentic designs (LLM + tools, multi-agent and skill-based) on the same robot and tools. Shows that a stronger architecture lets a smaller model keep up with larger ones, that where the reasoning sits changes the cost by up to about 40×, and that reliability is bounded by how the system recovers from failure.',
+    links: [
+      { label: 'ZHAW digitalcollection', url: 'https://digitalcollection.zhaw.ch/handle/11475/38340' },
+      { label: 'PDF', url: 'https://digitalcollection.zhaw.ch/bitstreams/6ac03b2d-4c63-4578-a4dd-050be00a5921/download' }
     ]
   }
 ]
